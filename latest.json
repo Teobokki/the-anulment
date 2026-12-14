@@ -1,9 +1,9 @@
 {
-  "version": "1.0.0.4",
-  "release_url": "https://github.com/Teobokki/the-anulment/releases/tag/v1.0.0.4",
-  "url": "https://github.com/Teobokki/the-anulment/releases/download/v1.0.0.4/THE-ANULMENT-Setup-1.0.0.4.exe",
-  "installer_url": "https://github.com/Teobokki/the-anulment/releases/download/v1.0.0.4/THE-ANULMENT-Setup-1.0.0.4.exe",
-  "full_url": "https://github.com/Teobokki/the-anulment/releases/download/v1.0.0.4/THE-ANULMENT-1.0.0.4-Windows-x64.zip",
-  "portable_url": "https://github.com/Teobokki/the-anulment/releases/download/v1.0.0.4/THE-ANULMENT-Portable.exe",
-  "notes": "Real character fix: everyone near you is a full FIREOUT SHINE-quality character (same models, skin and hair); distant crowd rendered from those characters with distance fog. No skin or hair tints. Per-user, no admin."
+  "version": "1.0.0.5",
+  "release_url": "https://github.com/Teobokki/the-anulment/releases/tag/v1.0.0.5",
+  "url": "https://github.com/Teobokki/the-anulment/releases/download/v1.0.0.5/THE-ANULMENT-Setup-1.0.0.5.exe",
+  "installer_url": "https://github.com/Teobokki/the-anulment/releases/download/v1.0.0.5/THE-ANULMENT-Setup-1.0.0.5.exe",
+  "portable_url": "https://github.com/Teobokki/the-anulment/releases/download/v1.0.0.5/THE-ANULMENT-Portable.exe",
+  "notes": "E now opens the pause menu (press E again to resume). Esc no longer pauses: it is reserved for the HYPERION DIGITAL EX in-game overlay and still closes menus, phone and other windows. Interact (and the [E] prompts such as RECOVER THE EMAILS, INTERVIEW THE AIDE, JOIN THE PROTEST) moved from E to V. E does not pause while chatting or with a window open. The MENU button still works. Controls and on-screen hints updated.",
+  "released": "2026-12-14"
 }
