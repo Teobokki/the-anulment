@@ -18,6 +18,6 @@ All characters, parties, countries and events in this game are fictional.
 - Per-user install, no admin; built-in updater (latest.json)
 
 ## Download
-See [Releases](https://github.com/Teobokki/the-anulment/releases/latest): Setup (per-user installer), Portable exe, or zip.
+See [Releases](https://github.com/Teobokki/the-anulment/releases/latest): Setup (per-user installer), or Portable exe.
 
 ©2026 EX Inc./HYPERION DIGITAL ©2026

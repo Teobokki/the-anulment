@@ -3,7 +3,7 @@
 import os, sys, json, time, math, random, threading, tempfile, urllib.request, shutil, traceback
 
 APP_NAME = "THE ANULMENT"
-APP_VERSION = "1.0.0.4"
+APP_VERSION = "1.0.0.5"
 REPO = "Teobokki/the-anulment"
 UPDATE_URL = "https://raw.githubusercontent.com/%s/main/latest.json" % REPO
 RELEASES_URL = "https://github.com/%s/releases/latest" % REPO
@@ -250,8 +250,8 @@ class App(ShowBase):
             if devs:
                 self.gp = devs[0]; self.attach_input_device(self.gp, prefix="gp")
                 self.pad = {}
-                for b, k in (("gp-face_a", "f"), ("gp-face_b", "h"), ("gp-face_y", "c"), ("gp-back", "r"), ("gp-start", "escape"),
-                             ("gp-face_x", "e"), ("gp-lshoulder", "q"), ("gp-dpad_up", "t")):
+                for b, k in (("gp-face_a", "f"), ("gp-face_b", "h"), ("gp-face_y", "c"), ("gp-back", "r"), ("gp-start", "e"),
+                             ("gp-face_x", "v"), ("gp-lshoulder", "q"), ("gp-dpad_up", "t")):
                     self.accept(b, lambda k=k: messenger.send(k))
         except Exception as e:
             log_error("gamepad: %r" % e)
@@ -426,7 +426,7 @@ class App(ShowBase):
         self.task_mgr.remove("pp-pulse"); self.ignore("fs-anykey")
         s = self.new_screen(1.0); self.cover(s, 0.6)
         U.text(s, "Valdora, the night after the annulment...", (0, 0.05), 0.06, fg=U.PINK)
-        U.text(s, "WASD move / drive   F take a vehicle   E interact   T talk   P phone   M map   B evidence board   Esc menu", (0, -0.1), 0.034, font=U.FONT_PLAIN)
+        U.text(s, "WASD move / drive   F take a vehicle   V interact   T talk   P phone   M map   B evidence board   E menu", (0, -0.1), 0.034, font=U.FONT_PLAIN)
         save = self.load_save()
         def go(task):
             from an_game import Game
@@ -453,20 +453,20 @@ class App(ShowBase):
                  ("SAVE & QUIT TO TITLE", self.quit_to_title), ("QUIT GAME", self.userExit))
         for i, (t, c) in enumerate(items):
             U.button(o, t, (0, 0.36 - i * 0.13), c, w=0.33, h=0.046, scale=0.038)
-        self.accept("escape", self.hide_pause)
+        self.accept("e", self.hide_pause)   # E toggles the pause menu; Esc is reserved for the store overlay
 
     def hide_pause(self):
         if self.pause_ui: self.pause_ui.destroy(); self.pause_ui = None
-        if self.game: self.game.paused = False; self.accept("escape", self.game._guard(self.game.key_esc, "escape"))
+        if self.game: self.game.paused = False; self.accept("escape", self.game._guard(self.game.key_esc, "escape")); self.accept("e", self.game._guard(self.game.key_pause, "e"))
 
     def show_controls(self):
         o = DirectFrame(parent=self.aspect2d, frameColor=(0, 0, 0, 0.8), frameSize=(-4, 4, -2, 2), state=DGG.NORMAL)
         U.panel(o, -1.0, 1.0, -0.8, 0.8)
         U.text(o, "CONTROLS", (0, 0.68), 0.07, fg=U.PINK)
         rows = [("W A S D / Arrows", "Walk / drive"), ("Shift", "Run"), ("Space", "Handbrake"), ("F", "Take any vehicle (non-violently) / get out"),
-                ("E", "Interact, recover evidence, interview"), ("T  (or CHAT)", "Type English - MIYOYAZU says it (Romanian voice)"),
+                ("V", "Interact, recover evidence, interview"), ("T  (or CHAT)", "Type English - MIYOYAZU says it (Romanian voice)"),
                 ("P", "EX IX G10 phone: CAMERA, MESSAGES, NEWS, MAP, EVIDENCE, RECORDER, SETTINGS"), ("B", "Evidence board"),
-                ("M", "Full map (click: waypoint)"), ("C / R / H / L", "Camera view / reset car / horn / lights"), ("Esc", "Menu, close, cancel chat")]
+                ("M", "Full map (click: waypoint)"), ("C / R / H / L", "Camera view / reset car / horn / lights"), ("E", "Pause menu"), ("Esc", "Close / cancel chat")]
         for k, (a, b) in enumerate(rows):
             U.text(o, a, (-0.3, 0.55 - k * 0.1), 0.034, fg=U.CYAN, align=TextNode.A_right)
             U.text(o, b, (-0.25, 0.55 - k * 0.1), 0.031, align=TextNode.A_left, font=U.FONT_PLAIN)

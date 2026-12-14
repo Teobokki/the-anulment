@@ -173,7 +173,7 @@ class Game(Base):
     # ------------------------------------------------------------------ input
     def bind_keys(self):
         a = self.app
-        for k, f in (("f", self.key_f), ("e", self.key_e), ("c", self.key_c), ("r", self.key_r), ("h", self.key_h), ("m", self.toggle_map),
+        for k, f in (("f", self.key_f), ("v", self.key_e), ("e", self.key_pause), ("c", self.key_c), ("r", self.key_r), ("h", self.key_h), ("m", self.toggle_map),
                      ("t", self.open_chat), ("p", self.toggle_phone), ("escape", self.key_esc), ("b", self.toggle_board), ("l", self.key_lights),
                      ("enter", self.key_enter), ("space", self.key_space), ("1", lambda: self.key_num(0)),
                      ("2", lambda: self.key_num(1)), ("3", lambda: self.key_num(2))):
@@ -188,7 +188,7 @@ class Game(Base):
         return h
 
     def unbind(self):
-        for k in ("f", "e", "c", "r", "h", "m", "t", "p", "escape", "b", "l", "enter", "space", "f9", "1", "2", "3"): self.app.ignore(k)
+        for k in ("f", "e", "v", "c", "r", "h", "m", "t", "p", "escape", "b", "l", "enter", "space", "f9", "1", "2", "3"): self.app.ignore(k)
 
     def key_num(self, k):
         if self.camapp and self.camapp.get("picker"): self.cam_set_expr(("smile", "neutral", "frown")[k])
@@ -209,13 +209,21 @@ class Game(Base):
     def key_lights(self):
         if self.pcar: self.pcar.lights_on = not self.pcar.lights_on; self.toast("Headlights " + ("ON" if self.pcar.lights_on else "OFF"))
 
-    def key_esc(self):
+    def key_esc(self, pause=False):
         if self.chat is not None: self.close_chat(); return
         if self.camapp: self.close_camera(); return
         if self.phone: self.toggle_phone(); return
         if self.board: self.toggle_board(); return
         if self.overlay: self.close_overlay(); return
         if self.cut: self.end_cut(); return
+        if pause: self.app.show_pause()      # Esc no longer opens the pause menu (E does); the MENU button still does
+
+    def key_menu(self):
+        self.key_esc(True)
+
+    def key_pause(self):
+        """E: open the pause menu, but only when nothing else is open (typing E in the chat box never pauses)"""
+        if self.chat is not None or self.camapp or self.phone or self.board or self.overlay or self.cut: return
         self.app.show_pause()
 
     def close_overlay(self):
@@ -658,7 +666,7 @@ class Game(Base):
         if not a.settings.get("buttons", True) or self.camapp or self.cut: return
         tl = DirectFrame(parent=a.a2dTopLeft, frameColor=(0, 0, 0, 0)); self.btn_nodes.append(tl)
         sm = dict(w=0.1, h=0.04, scale=0.028)
-        for k, (lbl, fn, hk) in enumerate((("MENU", self.key_esc, "Esc"), ("MAP", self.toggle_map, "M"), ("PHONE", self.toggle_phone, "P"), ("CHAT", self.open_chat, "T"), ("BOARD", self.toggle_board, "B"))):
+        for k, (lbl, fn, hk) in enumerate((("MENU", self.key_menu, "E"), ("MAP", self.toggle_map, "M"), ("PHONE", self.toggle_phone, "P"), ("CHAT", self.open_chat, "T"), ("BOARD", self.toggle_board, "B"))):
             U.button(tl, lbl, (0.13 + k * 0.22, -0.07), fn, hint=hk, **sm)
         if self.phone or self.overlay or self.board or self.chat: return
         br = DirectFrame(parent=a.a2dBottomRight, frameColor=(0, 0, 0, 0)); self.btn_nodes.append(br)
@@ -671,7 +679,7 @@ class Game(Base):
         else:
             U.button(br, "TAKE VEHICLE", (c2, rows[0]), self.key_f, hint="F", **bw)
             p, r = self.hold("v_nitro"); U.button(br, "RUN", (c1, rows[0]), None, hint="Shift", press=p, release=r, **bw)
-            U.button(br, "INTERACT", (c2, rows[1]), self.key_e, hint="E", edge=U.GOLD, **bw); U.button(br, "CAMERA", (c1, rows[1]), self.open_camera, hint="", **bw)
+            U.button(br, "INTERACT", (c2, rows[1]), self.key_e, hint="V", edge=U.GOLD, **bw); U.button(br, "CAMERA", (c1, rows[1]), self.open_camera, hint="", **bw)
         bl = DirectFrame(parent=a.a2dBottomLeft, frameColor=(0, 0, 0, 0)); self.btn_nodes.append(bl)
         pd = dict(w=0.065, h=0.065, scale=0.045, font=U.SYM)
         for key, lbl, pos, hint in (("v_up", "▲", (0.25, 0.37), "W"), ("v_down", "▼", (0.25, 0.1), "S"), ("v_left", "◀", (0.11, 0.1), "A"), ("v_right", "▶", (0.39, 0.1), "D")):
@@ -727,9 +735,9 @@ class Game(Base):
         if not self.blocked() and c is None:
             for cid, (cx, cy, kind, lbl) in CLUES.items():
                 if cid not in self.evidence and self.stage >= 1 and math.hypot(cx - px, cy - py) < (3 if kind == "recover" else 9):
-                    pr = "[E] RECOVER THE EMAILS" if kind == "recover" else "CLUE: take a photo with the phone CAMERA"
-            if self.stage >= 2 and math.hypot(AIDE[0] - px, AIDE[1] - py) < 3.5 and "ev_recording" not in self.evidence: pr = "[E] INTERVIEW THE AIDE"
-            if self.stage == 0 and math.hypot(px - PROTEST["c"][0], py - PROTEST["c"][1]) < 30: pr = "[E] JOIN THE PROTEST"
+                    pr = "[V] RECOVER THE EMAILS" if kind == "recover" else "CLUE: take a photo with the phone CAMERA"
+            if self.stage >= 2 and math.hypot(AIDE[0] - px, AIDE[1] - py) < 3.5 and "ev_recording" not in self.evidence: pr = "[V] INTERVIEW THE AIDE"
+            if self.stage == 0 and math.hypot(px - PROTEST["c"][0], py - PROTEST["c"][1]) < 30: pr = "[V] JOIN THE PROTEST"
             if self.stage >= 4 and self.tip and math.hypot(self.tip[0] - px, self.tip[1] - py) < 12: pr = "TIP: take a photo with the phone CAMERA to post it"
             if not pr and any(math.hypot(o.x - me.x, o.y - me.y) < o.spec["hl"] + 2.3 for o in self.cars_near(me.x, me.y, 8)): pr = "[F] TAKE VEHICLE"
         self.prompt.setText(pr)
